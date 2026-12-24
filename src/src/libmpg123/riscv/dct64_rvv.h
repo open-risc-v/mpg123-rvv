@@ -12,10 +12,10 @@ static inline void mpg_dct64_first_rvv(float *bufs, const float *samples, const 
 {
     size_t vlmax = __riscv_vsetvlmax_e32m1();
     vuint32m1_t vid = __riscv_vid_v_u32m1(vlmax);
-    vuint32m1_t rev = __riscv_vrsub_vx_u32m1(vid, (unsigned)(vlmax - 1), vlmax);
 
     for (int i = 0; i < 16; ) {
         size_t vl = (size_t)(16 - i) < vlmax ? (size_t)(16 - i) : vlmax;
+        vuint32m1_t rev = __riscv_vrsub_vx_u32m1(vid, (unsigned)(vl - 1), vl);
         vfloat32m1_t a = __riscv_vle32_v_f32m1(samples + i, vl);
         vfloat32m1_t b = __riscv_vle32_v_f32m1(samples + (32 - i - (int)vl), vl);
         b = __riscv_vrgather_vv_f32m1(b, rev, vl);
@@ -24,6 +24,7 @@ static inline void mpg_dct64_first_rvv(float *bufs, const float *samples, const 
     }
     for (int j = 0; j < 16; ) {
         size_t vl = (size_t)(16 - j) < vlmax ? (size_t)(16 - j) : vlmax;
+        vuint32m1_t rev = __riscv_vrsub_vx_u32m1(vid, (unsigned)(vl - 1), vl);
         vfloat32m1_t a  = __riscv_vle32_v_f32m1(samples + 16 + j, vl);
         vfloat32m1_t sb = __riscv_vle32_v_f32m1(samples + (16 - j - (int)vl), vl);
         vfloat32m1_t c  = __riscv_vle32_v_f32m1(costab + (16 - j - (int)vl), vl);
